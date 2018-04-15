@@ -20,6 +20,15 @@ DStream也可以通过map,window和reduceByKeyAndWindow已经存在的DStream变
 
 DStream抽象类类包含了可以应用到所有DStream类型中的基本到操作,比如map,filter和window.
 
+
+
+***
+1. 
+
+
+***
+
+
 (2)pairs类型的DStream的操作
 
 除此之外,org.apache.spark.streaming.dstream.PairDStreamFunctions类包含了仅仅可以应用到KV类型DStream的方法,比如groupByKeyAndWindow和join.这些操作可以通过隐式变换自动的在任意的pair类型DStream(e.g., DStream[(Int, Int)])应用.
