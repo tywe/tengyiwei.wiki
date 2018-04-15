@@ -207,3 +207,10 @@ abstract class DStream[T: ClassTag] (
 
 # 参考
 
+# 其他偶遇
+
+[腾讯区块链方案白皮书](www.cbdio.com/BigData/2017-04/25/content_5503014.htm)
+
+[以太坊区块链白皮书](https://blog.csdn.net/xxxslinyue/article/details/70881042)
+
+[对于区块链的商业潜力与局限，京东、亚马逊们如何接招？](https://github.com/tywe/tengyiwei/wiki/spark-summary-(1)----DStream总结/_edit)
