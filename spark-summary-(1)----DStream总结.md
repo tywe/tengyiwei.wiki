@@ -23,8 +23,139 @@ DStream抽象类类包含了可以应用到所有DStream类型中的基本到操
 
 
 ***
-1. 
+[DStream api](http://spark.apache.org/docs/1.6.0/api/scala/index.html#org.apache.spark.streaming.dstream.DStream)
 
+> DStream缓存类操作
+
+[1] def cache(): DStream[T] 
+用默认的级别(MEMORY_ONLY_SER)持久化DStream中的RDD
+
+[2] def persist(): DStream[T] 
+用默认的级别(MEMORY_ONLY_SER)持久化DStream中的RDD
+
+[3] def persist(level: StorageLevel): DStream[T] 
+用指定到持久化级别持久化DStream中RDD
+
+> DStream计数类操作
+
+[1] def count(): DStream[Long] 
+
+通过对计算DStream中每个RDD的计数,返回一个新的DStream,其中每个RDD仅有一个单元素.
+即对RDD计数.
+
+[2] def countByValue(numPartitions: Int = ssc.sc.defaultParallelism)(implicit ord: Ordering[T] = null): DStream[(T, Long)] 
+
+返回一个新的DStream,其中每个RDD包含了对计算DStream中每个RDD中唯一元素的计数.
+即对RDD中不同值的计数.
+
+[3] def countByValueAndWindow(windowDuration: Duration, slideDuration: Duration, numPartitions: Int = ssc.sc.defaultParallelism)(implicit ord: Ordering[T] = null): DStream[(T, Long)]
+
+类似于上面countByValue接口,只不过增加了时间的概念.
+即基于时间滑动窗口的不同值到计数.
+
+[4] def countByWindow(windowDuration: Duration, slideDuration: Duration): DStream[Long]
+
+类似于上述接口[1],增加了时间的概念.
+即基于时间滑动窗口到RDD元素计数.
+
+> DStream聚合类操作
+
+[1] def reduce(reduceFunc: (T, T) ⇒ T): DStream[T] 
+
+通过聚合DStream中每个RDD,产生一个新的DStream,其中每个RDD仅有一个元素.
+
+[2] def reduceByWindow(reduceFunc: (T, T) ⇒ T, : (T, T) ⇒ T, windowDuration: Duration, slideDuration: Duration): DStream[T] 
+
+类似于上述接口[1],增加了时间滑动窗口的概念.这个接口仅能用于可以逆向聚合的情况,在此种情况下比下面的高效.
+```
+1. reduce the new values that entered the window (e.g., adding new counts) 
+2. "inverse reduce" the old values that left the window (e.g., subtracting old counts) 
+
+This is more efficient than reduceByWindow without "inverse reduce" function. However, it is applicable to only "invertible reduce functions".
+```
+
+[3] def reduceByWindow(reduceFunc: (T, T) ⇒ T, windowDuration: Duration, slideDuration: Duration): DStream[T] 
+
+类似上述接口[2],效率不如上面到的接口,但是使用范围更广.
+
+> DStream映射类操作
+
+[1] def map[U](mapFunc: (T) ⇒ U)(implicit arg0: ClassTag[U]): DStream[U] 
+
+将mapFunc应用到计算DStream中的每个元素,产生新的DStream.
+
+[2] def mapPartitions[U](mapPartFunc: (Iterator[T]) ⇒ Iterator[U], preservePartitioning: Boolean = false)(implicit arg0: ClassTag[U]): DStream[U] 
+
+类似于上述接口[1],将mapPartFunc应用到计算DStream中的每个RDD,产生新的DStream中的RDD.
+
+[3] def filter(filterFunc: (T) ⇒ Boolean): DStream[T]
+
+返回新的DStream,其中的元素满足filterFunc.
+
+[4] def flatMap[U](flatMapFunc: (T) ⇒ Traversable[U])(implicit arg0: ClassTag[U]): DStream[U] 
+
+类似于上述接口[1],将flatMapFunc应用到计算DStream中的每个元素,然后展平得到的新DStream.
+
+> DStream遍历及输出
+
+[1] def foreachRDD(foreachFunc: (RDD[T], Time) ⇒ Unit): Unit 
+
+DStream物化存储.
+
+[2] def foreachRDD(foreachFunc: (RDD[T]) ⇒ Unit): Unit 
+
+DStream物化存储.
+
+[3] def print(num: Int): Unit
+
+打印计算DStream中每个RDD的前num个元素.
+
+[4] def print(): Unit 
+
+打印计算DStream中每个RDD的前10个元素.
+
+[5] def saveAsObjectFiles(prefix: String, suffix: String = ""): Unit 
+
+每个batch间隔保存DStream中每个RDD到"prefix-TIME_IN_MS.suffix"命名规则的文件中,其中数据是序列化对象格式.
+
+[6] def saveAsTextFiles(prefix: String, suffix: String = ""): Unit 
+
+同上述接口[5],只是对象序列化成串,文件根式是text.
+
+
+> DStream窗口操作
+
+[1] def window(windowDuration: Duration, slideDuration: Duration): DStream[T] 
+
+[2] def window(windowDuration: Duration): DStream[T]  
+
+> DStream基于RDD的transform操作
+
+[1] def transform[U](transformFunc: (RDD[T], Time) ⇒ RDD[U])(implicit arg0: ClassTag[U]): DStream[U] 
+
+[2] def transform[U](transformFunc: (RDD[T]) ⇒ RDD[U])(implicit arg0: ClassTag[U]): DStream[U] 
+
+[3] def transformWith[U, V](other: DStream[U], transformFunc: (RDD[T], RDD[U], Time) ⇒ RDD[V])(implicit arg0: ClassTag[U], arg1: ClassTag[V]): DStream[V] 
+ 
+[4] def transformWith[U, V](other: DStream[U], transformFunc: (RDD[T], RDD[U]) ⇒ RDD[V])(implicit arg0: ClassTag[U], arg1: ClassTag[V]): DStream[V] 
+
+> DStream分区操作
+
+[1] def glom(): DStream[Array[T]] 
+
+[2] def repartition(numPartitions: Int): DStream[T] 
+
+> DStream其他操作
+
+[1] def slice(fromTime: Time, toTime: Time): Seq[RDD[T]] 
+
+[2] def slice(interval: Interval): Seq[RDD[T]] 
+
+[3] def union(that: DStream[T]): DStream[T] 
+
+[4] def checkpoint(interval: Duration): DStream[T] 
+
+[5] def context: StreamingContext 
 
 ***
 
